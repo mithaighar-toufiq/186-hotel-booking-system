@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#186 Hotel Booking System - Advanced</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="demo-strip">DEMO ONLY - Sample hotels and sample prices. No real booking is made and nothing is charged.</div>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="52" height="52" rx="10" fill="#0e3a3a"/><path d="M20 46V20h7v10h10V20h7v26h-7V36H27v10z" fill="#d9a441"/><path d="M14 50h36" stroke="#f3e7cf" stroke-width="3" stroke-linecap="round"/></svg>
+    <div>
+      <p class="kicker">Project #186 - Advanced</p>
+      <h1>Hotel Booking System</h1>
+      <p class="sub">Search sample stays across India, compare rooms and make a demo booking.</p>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Main">
+    <button class="tab active" data-view="search">Search stays</button>
+    <button class="tab" data-view="bookings">My bookings <span id="bookingCount" class="pill">0</span></button>
+    <button class="tab" data-view="manage">Manage properties</button>
+    <button class="tab" data-view="stats">Dashboard</button>
+  </nav>
+</header>
+
+<main>
+  <section id="view-search" class="view active">
+    <form id="searchForm" class="search-card" novalidate>
+      <label>Destination or hotel
+        <input id="q" type="search" placeholder="Try Goa, Jaipur, palace...">
+      </label>
+      <label>City
+        <select id="cityFilter"><option value="">All cities</option></select>
+      </label>
+      <label>Check-in
+        <input id="checkin" type="date">
+      </label>
+      <label>Check-out
+        <input id="checkout" type="date">
+      </label>
+      <label>Adults
+        <select id="adults"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+      </label>
+      <label>Children
+        <select id="children"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+      </label>
+      <label>Rooms
+        <select id="roomsWanted"><option selected>1</option><option>2</option><option>3</option><option>4</option></select>
+      </label>
+      <label>Max price / night (Rs.)
+        <input id="maxPrice" type="number" min="500" step="500" placeholder="Any">
+      </label>
+      <label>Minimum rating
+        <select id="minRating"><option value="0">Any rating</option><option value="4">4.0 and up</option><option value="4.3">4.3 and up</option><option value="4.6">4.6 and up</option></select>
+      </label>
+      <label>Sort by
+        <select id="sortBy">
+          <option value="recommended">Recommended</option>
+          <option value="priceLow">Price: low to high</option>
+          <option value="priceHigh">Price: high to low</option>
+          <option value="rating">Guest rating</option>
+          <option value="name">Name A to Z</option>
+        </select>
+      </label>
+      <div class="search-actions">
+        <button type="submit" class="btn primary">Search</button>
+        <button type="button" id="clearSearch" class="btn ghost">Clear</button>
+      </div>
+      <p id="searchError" class="error" role="alert"></p>
+      <p id="staySummary" class="hint"></p>
+    </form>
+
+    <div class="amenity-row" id="amenityRow" aria-label="Amenity filters"></div>
+    <p id="resultCount" class="result-count"></p>
+    <div id="hotelGrid" class="hotel-grid"></div>
+    <div id="emptyState" class="empty" hidden>
+      <h2>No stays match</h2>
+      <p>Try another city, a wider date range or clear the filters.</p>
+    </div>
+  </section>
+
+  <section id="view-bookings" class="view">
+    <div class="section-head">
+      <div><h2>My demo bookings</h2><p>Stored only in this browser. Cancelling frees the room for those dates.</p></div>
+      <label class="inline-label">Show
+        <select id="bookingFilter"><option value="all">All bookings</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select>
+      </label>
+    </div>
+    <div id="bookingList" class="booking-list"></div>
+    <div id="noBookings" class="empty" hidden><h2>No bookings yet</h2><p>Search for a stay and complete a demo booking to see it here.</p></div>
+  </section>
+
+  <section id="view-manage" class="view">
+    <div class="manage-grid">
+      <form id="hotelForm" class="panel" novalidate>
+        <h2 id="hotelFormTitle">Add a sample property</h2>
+        <p class="hint">Demo CRUD: added properties are saved in this browser only.</p>
+        <input type="hidden" id="editHotelId">
+        <label>Property name <input id="hName" maxlength="60" placeholder="e.g. Lake View Residency"></label>
+        <label>City <input id="hCity" maxlength="30" placeholder="e.g. Udaipur"></label>
+        <label>Area <input id="hArea" maxlength="40" placeholder="e.g. Lake Pichola Road"></label>
+        <div class="two">
+          <label>Rating (1 to 5) <input id="hRating" type="number" min="1" max="5" step="0.1" value="4.2"></label>
+          <label>Base price / night (Rs.) <input id="hPrice" type="number" min="300" step="50" value="2499"></label>
+        </div>
+        <label>Amenities (comma separated) <input id="hAmenities" placeholder="Wi-Fi, Breakfast, Parking"></label>
+        <label>Description <textarea id="hDesc" rows="3" maxlength="240" placeholder="Short honest description of the sample property."></textarea></label>
+        <p id="hotelFormError" class="error" role="alert"></p>
+        <div class="row-actions">
+          <button class="btn primary" type="submit" id="hotelSaveBtn">Add property</button>
+          <button class="btn ghost" type="button" id="hotelCancelEdit" hidden>Cancel edit</button>
+        </div>
+      </form>
+      <div class="panel">
+        <h2>All properties</h2>
+        <p class="hint">Edit or delete. A property with a confirmed booking cannot be deleted.</p>
+        <div id="manageList" class="manage-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-stats" class="view">
+    <h2 class="section-title">Dashboard</h2>
+    <div id="statGrid" class="stat-grid"></div>
+    <div class="panel">
+      <h3>Bookings by city (demo data)</h3>
+      <div id="cityBars"></div>
+    </div>
+    <div class="panel danger-zone">
+      <h3>Demo data</h3>
+      <p>Reset removes your bookings and added properties and restores the sample data.</p>
+      <button id="resetDemo" class="btn danger">Reset demo data</button>
+    </div>
+  </section>
+</main>
+
+<div id="detailModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="modal-card wide">
+    <button class="icon-btn close" data-close="detailModal" aria-label="Close">Close</button>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<div id="bookingModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+  <div class="modal-card">
+    <button class="icon-btn close" data-close="bookingModal" aria-label="Close">Close</button>
+    <h2 id="bookingTitle">Complete demo booking</h2>
+    <div id="bookingSummary"></div>
+    <form id="bookingForm" novalidate>
+      <label>Guest full name <input id="gName" maxlength="60" placeholder="e.g. Aarav Sharma"></label>
+      <label>Mobile (10 digits) <input id="gMobile" inputmode="numeric" maxlength="10" placeholder="98XXXXXXXX"></label>
+      <label>Email (optional) <input id="gEmail" type="email" placeholder="you@example.in"></label>
+      <label>Special requests (optional) <textarea id="gRequests" rows="2" maxlength="200" placeholder="Early check-in, high floor..."></textarea></label>
+      <label class="check"><input type="checkbox" id="gAgree"> I understand this is a demo and no real booking or payment will happen.</label>
+      <p id="bookingError" class="error" role="alert"></p>
+      <button class="btn primary block" type="submit">Confirm demo booking</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<footer>
+  <p><strong>Built by MITHAIGHAR TOUFIQ</strong></p>
+  <p>Project #186 Hotel Booking System - Advanced. Demo only: sample hotels, sample prices, no real booking, nothing charged. Data stays in your browser.</p>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
