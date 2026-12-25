@@ -1,70 +1,49 @@
-# #186 Hotel Booking System - Advanced
+# 186-hotel-booking-system - Hotel Booking System
 
-A hotel search and demo-booking app that runs fully offline in the browser.
-Part of the 280-project roadmap (152 projects, then 48 Advanced #153-200,
-50 Cybersecurity, 30 AI).
+Real Node.js backend for hotels, room availability by date and booking with GST math. Express serves the frontend from `public/`
+and a REST API backed by a JSON file store (`data.json`, auto-created with
+seed data on first start). Sample seed data is demo data only; bookings made
+through the API are stored locally in `data.json`, no real payment is taken.
 
-**Built by MITHAIGHAR TOUFIQ**
-
-## Honest label
-
-This is a **demo**. All hotels, rooms, prices, ratings and reviews are sample
-data invented for this project. No real booking is made, no payment is taken,
-and nothing is charged. The UI says this in the top strip, the booking form
-and the confirmation message. All data lives in one browser's localStorage.
+Built by MITHAIGHAR TOUFIQ
 
 ## How to run
 
-Double-click `index.html`. No server, no build step, no internet needed.
-Files: `index.html` + `style.css` + `script.js` + this `README.md`.
-Zero external assets: no CDN, no web fonts, no images, no APIs. Hotel visuals
-are inline SVG illustrations.
+```bash
+npm install
+npm start
+```
 
-## Features
+Then open http://localhost:3000 in your browser.
+Set a different port with the `PORT` environment variable, for example
+`PORT=4000 npm start`.
 
-- **Search** - 12 seeded sample properties across Indian cities (Bengaluru,
-  Goa, Jaipur, Mumbai, New Delhi, Hyderabad, Chennai, Kochi, Udaipur,
-  Dehradun, Kolkata, Anantapur). Free-text search, city filter, max price,
-  minimum rating, amenity chips (Wi-Fi, Pool, Breakfast, Gym, Parking,
-  Restaurant) and sorting (recommended, price, rating, name).
-- **Dates and guests** - check-in/check-out with real nights math, past-date
-  and reversed-date validation, 30-night demo cap, adults/children/rooms.
-- **Rooms** - Standard, Deluxe and Family Suite per property with capacity,
-  beds, size, breakfast and cancellation note. Rooms that are too small for
-  the guest count or sold out for the dates cannot be booked.
-- **Availability** - simulated from demo bookings: overlapping confirmed
-  bookings reduce the rooms left for those dates; cancelling frees them.
-- **Price math** - nightly price x nights x rooms, plus 12% GST (demo),
-  shown as a full breakdown before confirming. Money in INR with Indian
-  number formatting.
-- **Demo booking** - guest name, 10-digit Indian mobile validation (starts
-  6-9), optional email validation, special requests, and a required
-  "this is a demo" confirmation checkbox.
-- **My bookings** - list with status filter, full details, cancel action.
-  One sample confirmed booking is seeded so availability is visible at once.
-- **Manage properties (CRUD)** - add, edit and delete sample properties with
-  validation. A property with a confirmed booking cannot be deleted.
-- **Dashboard** - property/city counts, confirmed and cancelled bookings,
-  demo booking value, room-nights, average rating, bookings-by-city bars,
-  and a reset-demo-data button.
-- **Safety** - all user text is HTML-escaped before display (XSS-safe),
-  localStorage access is guarded with try/catch so the app still runs from
-  file:// or in private mode (in-memory fallback).
+## API endpoints
 
-## Architecture
+- GET /health
+- GET /api/hotels (filters: city, maxPrice, minRating, amenity, q; sort=price|rating)
+- GET /api/hotels/:id
+- POST /api/hotels
+- PUT /api/hotels/:id
+- DELETE /api/hotels/:id (409 if confirmed bookings exist)
+- GET /api/hotels/:id/availability?checkIn=YYYY-MM-DD&checkOut=YYYY-MM-DD
+- GET /api/bookings (filters: hotelId, status)
+- GET /api/bookings/:id
+- POST /api/bookings (roomId: std, dlx or suite; 409 when no units remain for the dates)
+- DELETE /api/bookings/:id (cancels the booking)
 
-Plain HTML/CSS/JavaScript, no framework. `script.js` holds the seed data,
-state load/save, search/filter/sort, availability and price math, rendering
-for the four views (Search, My bookings, Manage, Dashboard) and the two
-modals (room detail, booking form). State is one object
-`{ hotels, bookings }` persisted under one localStorage key.
+Validation errors return HTTP 400, missing records return 404, and conflicts
+(duplicate records, sold-out tiers, taken seats, fully booked rooms) return 409.
 
-## Honest limits
+## Example requests
 
-- Sample data only: hotels, prices, ratings, reviews and availability are
-  invented; they do not describe real properties.
-- No real booking, payment, email, SMS or hotel confirmation exists.
-- GST is a flat 12% demo figure, not a tax calculation for a real stay.
-- Data is per-browser localStorage: clearing site data erases bookings and
-  added properties; nothing syncs between devices.
-- Availability is simulated from demo bookings in the same browser only.
+```bash
+curl http://localhost:3000/api/hotels
+curl -X POST http://localhost:3000/api/bookings -H "Content-Type: application/json" -d '{"hotelId":"H1","roomId":"std","checkIn":"2027-02-01","checkOut":"2027-02-03","guests":2,"customerName":"Toufiq","email":"toufiq@example.com"}'
+```
+
+## Notes
+
+- Data is stored in `data.json` next to `server.js`. Delete that file to reset
+  back to the seed data. It is listed in `.gitignore`, along with `node_modules`.
+- The frontend in `public/` is the original project UI.
